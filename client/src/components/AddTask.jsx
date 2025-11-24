@@ -1,62 +1,48 @@
-import React, { useState } from 'react'
-import Api from '../Api'
-import { useNavigate } from 'react-router-dom'
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 function AddTask() {
-  const navigate = useNavigate()
-  const [taskName, setTaskName] = useState("")
-  const [taskDescription, setTaskDescription] = useState("")
+  const navigate = useNavigate();
+  const [task, setTask] = useState({ taskName: '', taskDescription: '' });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
+  const InputHandler = (e) => {
+    const { name, value } = e.target;
+    setTask(prev => ({ ...prev, [name]: value }));
+  };
 
-    if (!taskName.trim() || !taskDescription.trim()) {
-      alert("Please fill all fields")
-      return
-    }
-
-    const newTask = { taskName, taskDescription }
+  const Submittask = async (e) => {
+    e.preventDefault();
     try {
-      await Api.post("/", newTask)
-      navigate('/')
+      await axios.post('https://todo-app-s1fw.onrender.com/api/', task);
+      navigate('/');
     } catch (error) {
-      console.error("Error adding task:", error)
-      alert("Failed to add task. Check your backend URL.")
+      console.error(error);
     }
-  }
+  };
 
   return (
     <div className="container mt-4">
-      <h2 className="mb-3">Add Task</h2>
-
-      <form className="p-3 border rounded shadow-sm" onSubmit={handleSubmit}>
+      <h1 className="mb-4">Add Task</h1>
+      <form onSubmit={Submittask}>
         <div className="mb-3">
-          <label className="form-label">Task Name</label>
-          <input 
-            type="text"
+          <input type="text" className="form-control" placeholder="Task Name" name="taskName" value={task.taskName} onChange={InputHandler}  />
+        </div>
+        <div className="mb-3">
+          <textarea
             className="form-control"
-            value={taskName}
-            onChange={(e) => setTaskName(e.target.value)}
-            placeholder="Enter task name"
+            placeholder="Task Description"
+            name="taskDescription"
+            value={task.taskDescription}
+            onChange={InputHandler}
+            rows="3"
           />
         </div>
-
-        <div className="mb-3">
-          <label className="form-label">Task Description</label>
-          <textarea 
-            className="form-control"
-            value={taskDescription}
-            onChange={(e) => setTaskDescription(e.target.value)}
-            placeholder="Enter task description"
-          ></textarea>
-        </div>
-
-        <button type="submit" className="btn btn-primary w-100">
-          Add Task
-        </button>
+          <div className="text-center">
+        <button type="submit" className="btn btn-primary">Submit</button></div>
       </form>
     </div>
-  )
+  );
 }
 
-export default AddTask
+export default AddTask;

@@ -1,71 +1,58 @@
-import React, { useEffect, useState } from 'react'
-import Task from './Task.jsx'
-import Api from '../Api.jsx'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState } from 'react';
+import Task from './Task';
+import { Link } from 'react-router-dom';
+import axios from "axios";
 
 function Tasks() {
-
-  const [task, setTask] = useState()
-
-  const Taskdata = async () => {
-    try {
-      const fetchData = await Api.get("/")
-
-      if (Array.isArray(fetchData.data.tasks)) {
-        setTask(fetchData.data.tasks)
-      } else if (Array.isArray(fetchData.data)) {
-        setTask(fetchData.data)
-      } else {
-        setTask([])
-      }
-    } catch (error) {
-      console.error(error)
-      setTask([])
-    }
-  }
-
-  const handleDelete = async (taskId) => {
-    await Api.delete(`/${taskId}`)
-    setTask((prevTasks) => prevTasks.filter((t) => t._id !== taskId))
-  }
+  const [tasks, setTasks] = useState([]);
 
   useEffect(() => {
-    Taskdata()
-  }, [])
+    const fetchTasks = async () => {
+      try {
+        const res = await axios.get('https://todo-app-s1fw.onrender.com/api/'); 
+        setTasks(res.data);
+        console.log("Fetched tasks:", res.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchTasks();
+  }, []);
+
+  const handleDelete = async (taskid) => {
+    try {
+      await axios.delete(`https://todo-app-s1fw.onrender.com/api/${taskid}`); 
+      setTasks(tasks.filter(task => task._id !== taskid));
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
-    <>
-      <div className="container mt-4">
+<div className="container">
+  <div className="header">
+    <h1>My Todo App</h1>
+    <Link to="/AddTask" className="btn btn-add">Add Task</Link>
+  </div>
 
-        {/* Header Section */}
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h2 className="fw-bold">My Todo App</h2>
+  <div className="task-list">
+    {tasks.length === 0 ? (
+      <p className="text-center">No tasks yet. Add one!</p>
+    ) : (
+      tasks.map(task => (
+        <Task
+          key={task._id}
+          taskid={task._id}
+          taskName={task.taskName}
+          handleDelete={handleDelete}
+        />
+      ))
+    )}
+  </div>
+</div>
 
-          <Link to="/addtask" className="btn btn-primary">
-            Add Task
-          </Link>
-        </div>
 
-        {/* Tasks List */}
-        <div className="row">
-          {task.length === 0 ? (
-            <p className="text-muted">No tasks available. Add your first task!</p>
-          ) : (
-            task.map((t) => (
-              <div className="col-md-6 mb-3" key={t._id}>
-                <Task
-                  taskId={t._id}
-                  taskName={t.taskName}
-                  handleDelete={handleDelete}
-                />
-              </div>
-            ))
-          )}
-        </div>
-
-      </div>
-    </>
-  )
+  );
 }
 
-export default Tasks
+export default Tasks;
